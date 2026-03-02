@@ -1225,6 +1225,9 @@ class Marker extends MapObject {
                 e.stopPropagation();
                 this.showPopup();
             });
+            this.element.addEventListener('wheel', (e) => {
+                e.stopPropagation();
+            }, {passive: true});
         }
     }
 

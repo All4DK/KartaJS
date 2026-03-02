@@ -100,9 +100,11 @@
     padding: 10px;
     border-top: solid 3px;
     overflow: auto;
+    pointer-events: auto;
+    overscroll-behavior: contain;
 
     max-width: 90vw;
-    max-height: 80vh;
+    max-height: 45vh;
 }
 
 /*  //MARKERS */
