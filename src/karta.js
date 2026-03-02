@@ -211,7 +211,7 @@ class KartaJS extends EventEmitter {
         this.lastClickTime = 0;         // For double-click / double-tap / Для двойного клика / тапа
         this.clickCount = 1;            // For double-click / double-tap / Для двойного клика / тапа
         this.bounds = null;
-        this.init();
+        this.#init();
         this.setCenter(this.options.center);
         this.clusterManager = this.options.enableClusterManager ? new ClusterManager(this, this.options.clusterManager) : null;
         this.visibleMarkers = [];
@@ -231,15 +231,15 @@ class KartaJS extends EventEmitter {
         }
     }
 
-    init() {
-        this.createContainer();
+    #init() {
+        this.#createContainer();
 
         if (this.options.interactive) {
-            this.setupEvents();
+            this.#setupEvents();
         }
     }
 
-    createContainer() {
+    #createContainer() {
         this.container.style.position = 'relative';
         this.container.style.overflow = 'hidden';
         this.container.style.cursor = 'default';
@@ -276,7 +276,7 @@ class KartaJS extends EventEmitter {
      * Loads new tiles that fall into the visible area
      * Загружает новые тайлы, попадающие в видимую область
      */
-    loadTiles() {
+    #loadTiles() {
         const rect = this.container.getBoundingClientRect();
         const containerWidth = rect.width;
         const containerHeight = rect.height;
@@ -284,7 +284,7 @@ class KartaJS extends EventEmitter {
         // Container not yet laid out — defer until next frame
         // Контейнер ещё не отрисован — откладываем до следующего кадра
         if (containerWidth === 0) {
-            requestAnimationFrame(() => this.loadTiles());
+            requestAnimationFrame(() => this.#loadTiles());
             return;
         }
 
@@ -299,16 +299,16 @@ class KartaJS extends EventEmitter {
         // Load tiles / Загружаем тайлы
         for (let x = centerTileX - tilesX; x <= centerTileX + tilesX; x++) {
             for (let y = centerTileY - tilesY; y <= centerTileY + tilesY; y++) {
-                this.loadTile(x, y, this.getZoom());
+                this.#loadTile(x, y, this.getZoom());
             }
         }
 
-        this.updateObjectsPosition();
-        this.updateExistingTilesPosition();
-        this.clearOldTiles();
+        this.#updateObjectsPosition();
+        this.#updateExistingTilesPosition();
+        this.#clearOldTiles();
     }
 
-    loadTile(x, y, z) {
+    #loadTile(x, y, z) {
         const tileKey = `${z}/${x}/${y}`;
 
         if (this.tiles.has(tileKey)) {
@@ -347,13 +347,13 @@ class KartaJS extends EventEmitter {
             tile.style.backgroundImage = `url(${url})`;
             tile.style.backgroundSize = 'cover';
             this.queuedTiles--;
-            this.clearOldTiles();
+            this.#clearOldTiles();
             this.emit(KartaJS.EVENTS.TILELOAD, {url: img.src});
         };
         img.onerror = () => {
             console.warn('Failed to load tile:', url);
             this.queuedTiles--;
-            this.clearOldTiles();
+            this.#clearOldTiles();
             tile.remove();
             this.tiles.delete(tileKey);
             this.emit(KartaJS.EVENTS.TILEERROR, {url: img.src});
@@ -362,7 +362,7 @@ class KartaJS extends EventEmitter {
         this.tiles.set(tileKey, tile);
     }
 
-    clearOldTiles() {
+    #clearOldTiles() {
         clearTimeout(this.clearTimer);
         this.clearTimer = setTimeout(() => {
             this.tiles.forEach((tile, key, currentMap) => {
@@ -393,11 +393,11 @@ class KartaJS extends EventEmitter {
         this.currentOffset.x += deltaX;
         this.currentOffset.y += deltaY;
 
-        this.updateExistingTilesPosition()
+        this.#updateExistingTilesPosition()
 
         // Update map center and markers / Обновляем центр карты и маркеры
-        this.updateCenterFromOffset();
-        this.updateObjectsPosition();
+        this.#updateCenterFromOffset();
+        this.#updateObjectsPosition();
         this.bounds = null;
 
         this.emit(KartaJS.EVENTS.MOVE, {center: this.centerPoint});
@@ -407,7 +407,7 @@ class KartaJS extends EventEmitter {
      * Update position for all tiles
      * Обновляет позицию всех тайлов
      */
-    updateExistingTilesPosition() {
+    #updateExistingTilesPosition() {
         this.tiles.forEach((tile, key) => {
             const [z, x, y] = key.split('/').map(Number);
             const zoomDelta = this.getZoom() - z;
@@ -423,11 +423,11 @@ class KartaJS extends EventEmitter {
     // ********* /TILES ********* //
 
     // ********* EVENTS ********* //
-    setupEvents() {
+    #setupEvents() {
         // Bind handlers once so they can be removed later in destroy()
         // Сохраняем обработчики, чтобы можно было снять их в destroy()
-        this._boundOnMouseMove = this.onMouseMove.bind(this);
-        this._boundOnMouseUp = this.onMouseUp.bind(this);
+        this._boundOnMouseMove = this.#onMouseMove.bind(this);
+        this._boundOnMouseUp = this.#onMouseUp.bind(this);
         this._boundOnKeyUp = (e) => {
             switch (e.key) {
                 case 'Escape': this.hidePopup(); break;
@@ -438,13 +438,13 @@ class KartaJS extends EventEmitter {
         };
 
         // Map dragging / Перетаскивание карты
-        this.container.addEventListener('mousedown', this.onMouseDown.bind(this));
+        this.container.addEventListener('mousedown', this.#onMouseDown.bind(this));
         document.addEventListener('mousemove', this._boundOnMouseMove);
         document.addEventListener('mouseup', this._boundOnMouseUp);
-        this.container.addEventListener('contextmenu', this.onContextMenu.bind(this));
+        this.container.addEventListener('contextmenu', this.#onContextMenu.bind(this));
 
         // Zoom with mouse wheel / Зум колесом мыши
-        this.container.addEventListener('wheel', this.onWheel.bind(this), {passive: false});
+        this.container.addEventListener('wheel', this.#onWheel.bind(this), {passive: false});
 
         // Zoom buttons / Кнопки зума
         this.zoomInBtn.addEventListener('click', () => this.zoomIn());
@@ -453,9 +453,9 @@ class KartaJS extends EventEmitter {
         this.zoomOutBtn.addEventListener('touchend', () => this.zoomOut());
 
         // Touch interactions (for mobile devices) / Сенсорные взаимодействия (для мобильных устройств)
-        this.container.addEventListener('touchstart', this.onTouchStart.bind(this));
-        this.container.addEventListener('touchmove', this.onTouchMove.bind(this));
-        this.container.addEventListener('touchend', this.onTouchEnd.bind(this));
+        this.container.addEventListener('touchstart', this.#onTouchStart.bind(this));
+        this.container.addEventListener('touchmove', this.#onTouchMove.bind(this));
+        this.container.addEventListener('touchend', this.#onTouchEnd.bind(this));
 
         // Popup handling / Обработка попапов
         this.popupContainer.addEventListener('click', (e) => {
@@ -475,12 +475,12 @@ class KartaJS extends EventEmitter {
         // Resize handling / Обработка изменения размера окна
         this._boundOnResize = () => {
             this.bounds = null;
-            this.loadTiles();
+            this.#loadTiles();
         };
         window.addEventListener('resize', this._boundOnResize);
     }
 
-    onMouseDown(e) {
+    #onMouseDown(e) {
         e.preventDefault();
         this.isDragging = true;
         this.hasDragged = false;
@@ -490,7 +490,7 @@ class KartaJS extends EventEmitter {
         this.clickCount = (now - this.lastClickTime > 300) ? 1 : (this.clickCount + 1);
         this.lastClickTime = now;
 
-        const coords = this.pointToCoords(e.clientX, e.clientY);
+        const coords = this.#pointToCoords(e.clientX, e.clientY);
         this.emit(KartaJS.EVENTS.MOUSEDOWN, {
             center: this.centerPoint,
             latlng: [coords.lat, coords.lng],
@@ -499,10 +499,10 @@ class KartaJS extends EventEmitter {
         });
     }
 
-    onMouseMove(e) {
-        const coords = this.pointToCoords(e.clientX, e.clientY);
-        this.setMousePos(coords);
-        this.updateLatlngMonitor(coords);
+    #onMouseMove(e) {
+        const coords = this.#pointToCoords(e.clientX, e.clientY);
+        this.#setMousePos(coords);
+        this.#updateLatlngMonitor(coords);
 
         if (this.isDragging) {
             this.hasDragged = true;
@@ -517,7 +517,7 @@ class KartaJS extends EventEmitter {
         });
     }
 
-    onMouseUp(e) {
+    #onMouseUp(e) {
         const wasDragged = this.hasDragged;
         if (this.isDragging) {
             this.isDragging = false;
@@ -528,7 +528,7 @@ class KartaJS extends EventEmitter {
         }
         this.container.style.cursor = 'default';
 
-        const coords = this.pointToCoords(e.clientX, e.clientY);
+        const coords = this.#pointToCoords(e.clientX, e.clientY);
 
         if (this.clickCount === 2) {
             this.clickCount = 0;
@@ -560,13 +560,13 @@ class KartaJS extends EventEmitter {
             });
         }
 
-        this.loadTiles();
+        this.#loadTiles();
     }
 
-    onContextMenu(e) {
+    #onContextMenu(e) {
         e.preventDefault(); // Prevent default browser context menu
 
-        const coords = this.pointToCoords(e.clientX, e.clientY);
+        const coords = this.#pointToCoords(e.clientX, e.clientY);
         this.emit(KartaJS.EVENTS.CONTEXTMENU, {
             center: this.centerPoint,
             latlng: [coords.lat, coords.lng],
@@ -575,16 +575,16 @@ class KartaJS extends EventEmitter {
         });
     }
 
-    onWheel(e) {
+    #onWheel(e) {
         e.preventDefault();
         const zoomDelta = e.deltaY > 0 ? -1 : 1;
         this.setZoom(this.getZoom() + zoomDelta, true);
     }
 
-    onTouchStart(e) {
+    #onTouchStart(e) {
         e.preventDefault();
 
-        let coords = this.pointToCoords(e.touches[0].clientX, e.touches[0].clientY);
+        let coords = this.#pointToCoords(e.touches[0].clientX, e.touches[0].clientY);
         if (e.touches.length === 1) {
             const now = Date.now();
             this.clickCount = (now - this.lastClickTime > 300) ? 1 : (this.clickCount + 1);
@@ -593,16 +593,16 @@ class KartaJS extends EventEmitter {
 
         if (e.touches.length === 2) {
             this.isZooming = true;
-            coords = this.pointToCoords(
+            coords = this.#pointToCoords(
                 (e.touches[0].clientX + e.touches[1].clientX) / 2,
                 (e.touches[0].clientY + e.touches[1].clientY) / 2
             );
-            this.startTouchDistance = this.getTouchDistance(e.touches);
-            this.lastTouchDistance = this.getTouchDistance(e.touches);
+            this.startTouchDistance = this.#getTouchDistance(e.touches);
+            this.lastTouchDistance = this.#getTouchDistance(e.touches);
         }
 
-        this.setMousePos(coords);
-        this.updateLatlngMonitor(coords);
+        this.#setMousePos(coords);
+        this.#updateLatlngMonitor(coords);
 
         this.emit(KartaJS.EVENTS.TOUCHSTART, {
             center: this.centerPoint,
@@ -614,23 +614,23 @@ class KartaJS extends EventEmitter {
         });
     }
 
-    onTouchMove(e) {
+    #onTouchMove(e) {
         e.preventDefault();
 
-        let coords = this.pointToCoords(e.touches[0].clientX, e.touches[0].clientY);
+        let coords = this.#pointToCoords(e.touches[0].clientX, e.touches[0].clientY);
         if (e.touches.length === 2) {
-            coords = this.pointToCoords((e.touches[0].clientX + e.touches[1].clientX) / 2,
+            coords = this.#pointToCoords((e.touches[0].clientX + e.touches[1].clientX) / 2,
                 (e.touches[0].clientY + e.touches[1].clientY) / 2);
         }
 
         if (e.touches.length === 1) {
             this.isDragging = true;
-            this.setMousePos(coords);
+            this.#setMousePos(coords);
             this.panBy(coords.deltaX, coords.deltaY);
         }
 
         if (this.isZooming && e.touches.length === 2) {
-            this.lastTouchDistance = this.getTouchDistance(e.touches);
+            this.lastTouchDistance = this.#getTouchDistance(e.touches);
             const zoomDelta = (this.startTouchDistance / this.lastTouchDistance);
             if (zoomDelta < 0.8) {
                 this.zoomIn(true);
@@ -639,7 +639,7 @@ class KartaJS extends EventEmitter {
                 this.zoomOut(true);
                 this.startTouchDistance = this.lastTouchDistance
             } else {
-                this.setMousePos(coords);
+                this.#setMousePos(coords);
                 this.panBy(coords.deltaX, coords.deltaY);
             }
         }
@@ -652,7 +652,7 @@ class KartaJS extends EventEmitter {
         });
     }
 
-    onTouchEnd(e) {
+    #onTouchEnd(e) {
         const coords = this.lastMousePos;
 
         if (this.isDragging) {
@@ -680,11 +680,11 @@ class KartaJS extends EventEmitter {
 
         this.isZooming = false;
 
-        this.loadTiles();
+        this.#loadTiles();
     }
     // ********* /EVENTS ********* //
 
-    updateLatlngMonitor(coords) {
+    #updateLatlngMonitor(coords) {
         if (!this.options.showLatlngMonitor) {
             return;
         }
@@ -701,7 +701,7 @@ class KartaJS extends EventEmitter {
      * Updates current map center coordinates
      * Обновляет текущие координаты центра карты
      */
-    updateCenterFromOffset() {
+    #updateCenterFromOffset() {
         const rect = this.container.getBoundingClientRect();
         const centerPixelX = -this.currentOffset.x + rect.width / 2;
         const centerPixelY = -this.currentOffset.y + rect.height / 2;
@@ -724,9 +724,9 @@ class KartaJS extends EventEmitter {
 
         // Center map on mouse position / Центрируем карту по позиции мыши
         if (byMouse) {
-            this._applyCenter([this.lastMousePos.lat, this.lastMousePos.lng]);
+            this.#applyCenter([this.lastMousePos.lat, this.lastMousePos.lng]);
         } else {
-            this._applyCenter(this.getCenter());
+            this.#applyCenter(this.getCenter());
         }
 
         this.bounds = null;
@@ -734,17 +734,17 @@ class KartaJS extends EventEmitter {
 
         // Update geo-based objects on all layers
         // Обновляем позиции геообъектов на всех слоях
-        this.updateObjectsPosition();
+        this.#updateObjectsPosition();
 
         // Resize existing tiles before loading new ones
         // Масштабируем существующие тайлы перед загрузкой новых
-        this.updateExistingTilesPosition();
+        this.#updateExistingTilesPosition();
 
         // setTimeout is used to skip unnecessary levels when zooming quickly
         // setTimeout позволяет пропускать промежуточные уровни при быстром зуме
         clearTimeout(this.loadTimer);
         this.loadTimer = setTimeout(() => {
-            this.loadTiles();
+            this.#loadTiles();
             this.emit(KartaJS.EVENTS.ZOOMEND, {center: this.centerPoint});
         }, 500);
     }
@@ -763,7 +763,7 @@ class KartaJS extends EventEmitter {
 
     // Update position for all geo-based objects on all layers
     // Обновляет позиции всех геообъектов на всех слоях
-    updateObjectsPosition() {
+    #updateObjectsPosition() {
         if (this.updatingGeoObjects) {
             return;
         }
@@ -774,18 +774,18 @@ class KartaJS extends EventEmitter {
             // Если контейнер ещё не отрисован — повторяем попытку в следующем кадре
             if (this.container.getBoundingClientRect().width === 0) {
                 this.updatingGeoObjects = false;
-                this.updateObjectsPosition();
+                this.#updateObjectsPosition();
                 return;
             }
 
             this.visibleMarkers = [];
             this.markers.forEach((marker) => {
-                if (this.isObjectInBounds(marker)) {
+                if (this.#isObjectInBounds(marker)) {
                     this.visibleMarkers.push(marker);
-                    this.options.enableClusterManager || marker.showOnMap(); // Don't show marker when cluster-manager is enabled / Не показываем маркер если включён менеджер кластеров
-                    this.calcObjectPosition(marker);
+                    this.options.enableClusterManager || marker._showOnMap(); // Don't show marker when cluster-manager is enabled / Не показываем маркер если включён менеджер кластеров
+                    this._calcObjectPosition(marker);
                 } else {
-                    marker.hideOnMap();
+                    marker._hideOnMap();
                 }
             });
             this.options.enableClusterManager && this.clusterManager && this.clusterManager.processMarkers();
@@ -793,7 +793,7 @@ class KartaJS extends EventEmitter {
         });
     }
 
-    calcObjectPosition(object) {
+    _calcObjectPosition(object) {
         if (!object.element) {
             return;
         }
@@ -807,8 +807,8 @@ class KartaJS extends EventEmitter {
         const offsetX = object.cachePosition.x - this.centerPoint.x + (rect.width / 2);
         const offsetY = object.cachePosition.y - this.centerPoint.y + (rect.height / 2);
 
-        object.setLeft(offsetX);
-        object.setTop(offsetY);
+        object._setLeft(offsetX);
+        object._setTop(offsetY);
     }
 
     isLatlngInBounds(lat, lng) {
@@ -819,7 +819,7 @@ class KartaJS extends EventEmitter {
             lng <= bounds.east;
     }
 
-    isObjectInBounds(object) {
+    #isObjectInBounds(object) {
         return this.isLatlngInBounds(object.lat, object.lng)
     }
 
@@ -830,9 +830,9 @@ class KartaJS extends EventEmitter {
             requestAnimationFrame(() => this.setCenter(latlng));
             return;
         }
-        this._applyCenter(latlng);
+        this.#applyCenter(latlng);
         this.bounds = null;
-        this.loadTiles();
+        this.#loadTiles();
     }
 
     /**
@@ -840,11 +840,10 @@ class KartaJS extends EventEmitter {
      * Used in setZoom and flyTo to avoid double loadTiles.
      * Внутренний метод: обновляет centerPoint и offset без вызова loadTiles.
      * Используется в setZoom и flyTo, чтобы избежать двойного loadTiles.
-     * @private
      */
-    _applyCenter(latlng = [0, 0]) {
+    #applyCenter(latlng = [0, 0]) {
         this.centerPoint = this.latLngToPoint(...latlng);
-        this.calcOffset(latlng);
+        this.#calcOffset(latlng);
     }
 
     getCenter() {
@@ -868,15 +867,15 @@ class KartaJS extends EventEmitter {
             this.zoomOutBtn.disabled = newZoom <= this.options.minZoom;
         }
 
-        this._applyCenter(latlng);
+        this.#applyCenter(latlng);
         this.bounds = null;
 
-        this.updateObjectsPosition();
-        this.updateExistingTilesPosition();
+        this.#updateObjectsPosition();
+        this.#updateExistingTilesPosition();
 
         clearTimeout(this.loadTimer);
         this.loadTimer = setTimeout(() => {
-            this.loadTiles();
+            this.#loadTiles();
             this.emit(KartaJS.EVENTS.ZOOMEND, {center: this.centerPoint});
         }, 500);
 
@@ -884,17 +883,17 @@ class KartaJS extends EventEmitter {
         this.emit(KartaJS.EVENTS.MOVE, {center: this.centerPoint});
     }
 
-    calcOffset(latlng = [0, 0]) {
+    #calcOffset(latlng = [0, 0]) {
         const rect = this.container.getBoundingClientRect();
         const pnt = this.latLngToPoint(...latlng);
         this.currentOffset = {x: Math.floor(rect.width / 2) - pnt.x, y: Math.floor(rect.height / 2) - pnt.y}
     }
 
-    degreesToRadians(deg) {
+    #degreesToRadians(deg) {
         return deg * (Math.PI / 180);
     }
 
-    radiansToDegrees(rad) {
+    #radiansToDegrees(rad) {
         return rad * (180 / Math.PI);
     }
 
@@ -912,7 +911,7 @@ class KartaJS extends EventEmitter {
         }
 
         const scale = 256 * Math.pow(2, zoom);
-        const latRad = this.degreesToRadians(lat);
+        const latRad = this.#degreesToRadians(lat);
         const x = (lng + 180) * (scale / 360);
         const mercator = Math.log(Math.tan(Math.PI / 4 + latRad / 2));
         const y = (scale / 2) - (scale * mercator / (2 * Math.PI));
@@ -937,7 +936,7 @@ class KartaJS extends EventEmitter {
         const lng = (x / scale) * 360 - 180;
         const mercator = (scale / 2 - y) * (2 * Math.PI) / scale;
         const latRad = 2 * Math.atan(Math.exp(mercator)) - Math.PI / 2;
-        const lat = this.radiansToDegrees(latRad);
+        const lat = this.#radiansToDegrees(latRad);
 
         return {x, y, lat, lng};
     }
@@ -948,7 +947,7 @@ class KartaJS extends EventEmitter {
      * @param x
      * @param y
      */
-    pointToCoords(x, y) {
+    #pointToCoords(x, y) {
         const rect = this.container.getBoundingClientRect();
 
         const clientX = x - rect.left;
@@ -974,7 +973,7 @@ class KartaJS extends EventEmitter {
      * Сохраняет переданные координаты (x,y,lat,lng) как последнюю позицию мыши
      * @param coords
      */
-    setMousePos(coords) {
+    #setMousePos(coords) {
         this.lastMousePos.x = coords.x;
         this.lastMousePos.y = coords.y;
         this.lastMousePos.lat = coords.lat;
@@ -991,7 +990,7 @@ class KartaJS extends EventEmitter {
         this.popup.innerHTML = '';
     }
 
-    getTouchDistance(touches) {
+    #getTouchDistance(touches) {
         const dx = touches[0].clientX - touches[1].clientX;
         const dy = touches[0].clientY - touches[1].clientY;
         return Math.sqrt(dx * dx + dy * dy);
@@ -1041,7 +1040,7 @@ class KartaJS extends EventEmitter {
     addMarker(options) {
         const marker = new Marker(this, options);
         this.markers.set(marker.getId(), marker);
-        this.updateObjectsPosition();
+        this.#updateObjectsPosition();
         return marker.getId();
     }
 
@@ -1132,22 +1131,22 @@ class MapObject extends EventEmitter {
         return this.lng;
     }
 
-    getTop() {
+    _getTop() {
         return parseInt(this.element.style.top);
     }
 
-    setTop(value) {
+    _setTop(value) {
         if (!this.element.style) {
             return;
         }
         return this.element.style.top = value + 'px';
     }
 
-    getLeft() {
+    _getLeft() {
         return parseInt(this.element.style.left);
     }
 
-    setLeft(value) {
+    _setLeft(value) {
         if (!this.element.style) {
             return;
         }
@@ -1155,24 +1154,24 @@ class MapObject extends EventEmitter {
     }
 
     updatePosition() {
-        return this.map.calcObjectPosition(this);
+        return this.map._calcObjectPosition(this);
     }
 
-    hideOnMap() {
+    _hideOnMap() {
         if (!this.element.style) {
             return;
         }
         this.element.style.display = 'none';
     }
 
-    showOnMap() {
+    _showOnMap() {
         if (!(this.element instanceof HTMLElement)) {
             return;
         }
         this.element.style.display = 'block';
     }
 
-    generateId(prefix) {
+    _generateId(prefix) {
         const timestamp = Date.now().toString(36).slice(4);
         const random = Math.random().toString(36).substring(2,6);
         return `${prefix}_${timestamp}_${random}`;
@@ -1186,7 +1185,7 @@ class MapObject extends EventEmitter {
 class Marker extends MapObject {
     constructor(map, options) {
         super(map);
-        this.id = options.id || this.generateId('id');
+        this.id = options.id || this._generateId('id');
         this.lat = options.lat;
         this.lng = options.lng;
         this.title = options.title || '';
@@ -1197,10 +1196,10 @@ class Marker extends MapObject {
         this.cachePosition = null;
         this._showPopupOnInit = !!options.showPopup;
 
-        // Element will be created lazily in showOnMap() when the map is ready
+        // Element will be created lazily in _showOnMap() when the map is ready
     }
 
-    createElement() {
+    #createElement() {
         this.element = document.createElement('div');
         if (this.ico) {
             this.element.style.backgroundImage = `url("${this.ico}")`;
@@ -1233,9 +1232,9 @@ class Marker extends MapObject {
         return this.id;
     }
 
-    showOnMap() {
+    _showOnMap() {
         if (!(this.element instanceof HTMLElement)) {
-            this.createElement();
+            this.#createElement();
             this.updatePosition();
             if (this._showPopupOnInit) {
                 this._showPopupOnInit = false;
@@ -1289,21 +1288,21 @@ class Cluster extends MapObject {
         this.element.addEventListener('click', (e) => {
             if (!this.map.isDragging && !this.map.isZooming) {
                 e.stopPropagation();
-                this.zoomOnClick(cellData);
+                this.#zoomOnClick(cellData);
             }
         });
 
         this.element.addEventListener('touchend', (e) => {
             if (!this.map.isDragging && !this.map.isZooming) {
                 e.stopPropagation();
-                this.zoomOnClick(cellData);
+                this.#zoomOnClick(cellData);
             }
         });
 
         this.map.overlayContainer.appendChild(this.element);
     }
 
-    zoomOnClick(cellData) {
+    #zoomOnClick(cellData) {
         const centerLat = cellData.sumLat / cellData.count;
         const centerLng = cellData.sumLng / cellData.count;
         this.map.flyTo([centerLat, centerLng], this.map.getZoom() + 2);
@@ -1326,14 +1325,14 @@ class ClusterManager {
     }
 
     processMarkers() {
-        return this.recalculateClusters(this.map.visibleMarkers, this.map.getZoom());
+        return this.#recalculateClusters(this.map.visibleMarkers, this.map.getZoom());
     }
 
-    recalculateClusters(markers, zoom) {
+    #recalculateClusters(markers, zoom) {
         this.clearClusters(); // Clears clusters and calls clusters.clear() internally / Очищает кластеры и вызывает clusters.clear() внутри
 
         if (zoom >= this.options.maxZoom) {
-            return this.showAllMarkers(markers);
+            return this.#showAllMarkers(markers);
         }
 
         // Create new grid for this zoom level
@@ -1376,38 +1375,38 @@ class ClusterManager {
             }
 
             if (cellData.count === 1) {
-                this.showAllMarkers(cellData.markers);
+                this.#showAllMarkers(cellData.markers);
                 continue;
             }
 
-            this.hideAllMarkers(cellData.markers)
+            this.#hideAllMarkers(cellData.markers);
 
-            const cluster =  new Cluster(this.map, cellData);
+            const cluster = new Cluster(this.map, cellData);
             cluster.lat = cellData.sumLat / cellData.count;
             cluster.lng = cellData.sumLng / cellData.count;
             this.clusters.set(cellKey, cluster);
         }
 
-        this.renderClusters();
+        this.#renderClusters();
     }
 
     /**
      * Calculate and apply cluster positions
      * Вычисляет и применяет позиции кластеров
      */
-    renderClusters() {
+    #renderClusters() {
         for (const cluster of this.clusters.values()) {
-            this.map.calcObjectPosition(cluster);
+            this.map._calcObjectPosition(cluster);
         }
     }
 
     // TODO: move to map class / перенести в класс карты
-    showAllMarkers(markers) {
-        markers.forEach(marker => marker.showOnMap());
+    #showAllMarkers(markers) {
+        markers.forEach(marker => marker._showOnMap());
     }
 
-    hideAllMarkers(markers) {
-        markers.forEach(marker => marker.hideOnMap());
+    #hideAllMarkers(markers) {
+        markers.forEach(marker => marker._hideOnMap());
     }
 
     /**

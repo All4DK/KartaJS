@@ -200,7 +200,7 @@ const map = new KartaJS('map', {
 | `zoomIn()` / `zoomOut()`  | Step zoom in/out                                                                                        |
 | `panBy(dx, dy)`           | Pan map by pixel delta                                                                                  |
 | `getBounds()`             | Returns `{north, south, east, west}` of visible area                                                    |
-| `addMarker(options)`      | Add a marker, returns marker instance                                                                   |
+| `addMarker(options)`      | Add a marker, returns marker `id`                                                                       |
 | `getMarker(id)`           | Get marker by id                                                                                        |
 | `removeMarker(id)`        | Remove marker by id                                                                                     |
 | `clearMarkers()`          | Remove all markers                                                                                      |
