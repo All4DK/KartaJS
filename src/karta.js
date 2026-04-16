@@ -178,14 +178,41 @@ class KartaJS extends EventEmitter {
         CONTEXTMENU: 'contextmenu'
     });
 
+    /**
+     * Simple HTML sanitizer — strips dangerous tags and attributes.
+     * Простой HTML-санитайзер — удаляет опасные теги и атрибуты.
+     * @param {string} html
+     * @returns {string}
+     */
+    static sanitizeHtml(html) {
+        if (typeof html !== 'string') return '';
+        const div = document.createElement('div');
+        div.innerHTML = html;
+        // Remove dangerous elements
+        div.querySelectorAll('script,style,iframe,object,embed,form,input,textarea,select,button,link,meta,base,svg').forEach(el => el.remove());
+        // Remove event-handler attributes and javascript: hrefs
+        div.querySelectorAll('*').forEach(el => {
+            for (const attr of [...el.attributes]) {
+                const name = attr.name.toLowerCase();
+                if (name.startsWith('on') || (name === 'href' && attr.value.trim().toLowerCase().startsWith('javascript:'))) {
+                    el.removeAttribute(attr.name);
+                }
+            }
+        });
+        return div.innerHTML;
+    }
+
     constructor(containerId, options = {}) {
         super();
         this.container = document.getElementById(containerId);
+        if (!this.container) {
+            throw new Error(`KartaJS: container element with id "${containerId}" not found.`);
+        }
         this.options = {
             center: options.center || [0, 0],
-            zoom: options.zoom || 5,
-            minZoom: options.minZoom || 1,
-            maxZoom: options.maxZoom || 19,
+            zoom: options.zoom ?? 5,
+            minZoom: options.minZoom ?? 1,
+            maxZoom: options.maxZoom ?? 19,
             tileLayer: options.tileLayer || {
                 url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
                 attribution: '© <a href="https://osm.org" target="_blank">OpenStreetMap</a>',
@@ -255,7 +282,7 @@ class KartaJS extends EventEmitter {
             '<div class="kjs-tiles-container"></div>',
             '<div class="kjs-markers-container"></div>',
             '<div class="kjs-overlay-container"></div>',
-            '<div class="kjs-copyrighths">' + this.options.tileLayer.attribution + ' | <a href="https://github.com/All4DK/KartaJS" target="_blank">KartaJS</a></div>',
+            '<div class="kjs-copyrights">' + this.options.tileLayer.attribution + ' | <a href="https://github.com/All4DK/KartaJS" target="_blank">KartaJS</a></div>',
             '<div class="kjs-popup-container"><div class="popup"></div></div>',
             controlsHtml,
             latlngHtml
@@ -706,6 +733,13 @@ class KartaJS extends EventEmitter {
         const centerPixelX = -this.currentOffset.x + rect.width / 2;
         const centerPixelY = -this.currentOffset.y + rect.height / 2;
         this.centerPoint = this.pointToLatLng(centerPixelX, centerPixelY);
+
+        // Clamp latitude to Mercator projection limits / Ограничиваем широту пределами проекции Меркатора
+        const MAX_LAT = 85.05;
+        if (this.centerPoint.lat > MAX_LAT || this.centerPoint.lat < -MAX_LAT) {
+            this.centerPoint.lat = Math.max(-MAX_LAT, Math.min(MAX_LAT, this.centerPoint.lat));
+            this.#calcOffset([this.centerPoint.lat, this.centerPoint.lng]);
+        }
     }
 
     setZoom(newZoom, byMouse = false) {
@@ -981,7 +1015,7 @@ class KartaJS extends EventEmitter {
     }
 
     showPopup(content) {
-        this.popup.innerHTML = content;
+        this.popup.innerHTML = KartaJS.sanitizeHtml(content);
         this.popupContainer.style.display = 'grid';
     }
 
@@ -1049,7 +1083,9 @@ class KartaJS extends EventEmitter {
     }
 
     removeMarker(id) {
-        this.markers.get(id).remove();
+        const marker = this.markers.get(id);
+        if (!marker) return null;
+        marker.remove();
         this.markers.delete(id);
 
         return id;
@@ -1202,7 +1238,8 @@ class Marker extends MapObject {
     #createElement() {
         this.element = document.createElement('div');
         if (this.ico) {
-            this.element.style.backgroundImage = `url("${this.ico}")`;
+            const safeIco = this.ico.replace(/["\\()]/g, '');
+            this.element.style.backgroundImage = `url("${safeIco}")`;
         } else {
             this.element.style.background = `${this.color}`;
         }
@@ -1258,7 +1295,7 @@ class Marker extends MapObject {
             this.element.style.zIndex = 0;
             this.isPopupOpen = false;
         } else {
-            this.element.innerHTML = '<div class="popup" style="border-color: ' + this.color + '">' + this.popup + '</div>';
+            this.element.innerHTML = '<div class="popup" style="border-color: ' + this.color + '">' + KartaJS.sanitizeHtml(this.popup) + '</div>';
             this.element.style.zIndex = 1;
             this.isPopupOpen = true;
         }
@@ -1425,3 +1462,5 @@ class ClusterManager {
         this.clusters.clear();
     }
 }
+
+export { KartaJS, Marker, ClusterManager };
