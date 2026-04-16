@@ -1464,4 +1464,8 @@ class ClusterManager {
     }
 }
 
-export { KartaJS, Marker, ClusterManager };
+// Export for ESM / CommonJS; classes are also available as globals via <script>
+// Экспорт для ESM / CommonJS; классы также доступны глобально через <script>
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { KartaJS, Marker, ClusterManager };
+}

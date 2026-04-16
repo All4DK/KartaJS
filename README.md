@@ -171,6 +171,42 @@ const map = new KartaJS('map', {
 </details>
 
 
+## 📦 Module usage
+
+KartaJS works as a classic `<script>` tag (classes are available globally) and also supports CommonJS (Node.js/bundlers).
+
+<details>
+    <summary>Classic &lt;script&gt; tag (no bundler)</summary>
+
+```html
+<script src="src/karta.js"></script>
+<script>
+    const map = new KartaJS('map', { center: [55.75, 37.61], zoom: 10 });
+</script>
+```
+</details>
+
+<details>
+    <summary>CommonJS (Webpack, Node.js)</summary>
+
+```javascript
+const { KartaJS, Marker, ClusterManager } = require('karta/src/karta.js');
+```
+</details>
+
+<details>
+    <summary>ES Modules (Vite, Rollup, native &lt;script type="module"&gt;)</summary>
+
+Use the ESM entry point that re-exports global classes:
+
+```javascript
+import { KartaJS, Marker, ClusterManager } from 'karta/src/karta.esm.js';
+```
+
+> **Note:** when using `karta.esm.js`, make sure `karta.js` is loaded first (e.g. via a `<script>` tag), because the ESM wrapper reads classes from `globalThis`.
+</details>
+
+
 ## 📖 API
 
 ### Constructor options
