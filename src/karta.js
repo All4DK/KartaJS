@@ -270,6 +270,7 @@ class KartaJS extends EventEmitter {
         this.container.style.position = 'relative';
         this.container.style.overflow = 'hidden';
         this.container.style.cursor = 'default';
+        this.container.style.touchAction = 'none';
 
         const controlsHtml = this.options.interactive
             ? '<div class="kjs-controls"><button class="kjs-zoom-in">▲</button><button class="kjs-zoom-out">▼</button></div>'
