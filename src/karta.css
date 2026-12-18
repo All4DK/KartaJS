@@ -2,27 +2,34 @@
     position: absolute;
     top: 10px;
     right: 10px;
+    z-index: 2;
     pointer-events: auto;
     font-family : Courier New, monospace;
+}
+
+.kjs-controls button:disabled {
+    opacity: 0.5;
+    cursor: default;
 }
 
 .kjs-controls .kjs-zoom-in {
     display: block;
     margin-bottom: 5px;
     padding: 5px 10px;
-    cursor: grab;
+    cursor: pointer;
 }
 
 .kjs-controls .kjs-zoom-out {
     display: block;
     padding: 5px 10px;
-    cursor: grab;
+    cursor: pointer;
 }
 
 .kjs-current-latlng {
     position: absolute;
     bottom: 0px;
     left: 10px;
+    z-index: 2;
     pointer-events: auto;
     display: block;
     background-color: rgba(255, 255, 255, 0.7);
@@ -35,6 +42,7 @@
     position: absolute;
     bottom: 0px;
     right: 10px;
+    z-index: 2;
     pointer-events: auto;
     display: block;
     background-color: rgba(255, 255, 255, 0.7);
@@ -54,17 +62,23 @@
 }
 
 /*  TILES   */
+.kjs-container {
+    background-color: var(--kjs-map-background, #fff);
+}
+
 .kjs-tiles-container {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
+    background-color: var(--kjs-map-background, #fff);
 }
 
 .kjs-tiles-container .tile {
     position: absolute;
     image-rendering: pixelated;
+    background-color: var(--kjs-map-background, #fff);
 }
 /*  //TILES   */
 
@@ -114,6 +128,7 @@
     position: absolute;
     top: 0;
     left: 0;
+    z-index: 10;
     width: 100%;
     height: 100%;
     background-color: rgba(3,3,3, 0.5);
@@ -162,7 +177,7 @@
     box-shadow: 0 2px 6px rgba(0,0,0,0.3);
     text-align: center;
     vertical-align: middle;
-    cursor: grab;
+    cursor: pointer;
 }
 
 .kjs-cluster:hover {

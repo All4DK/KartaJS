@@ -7,7 +7,7 @@ KartaJS is a minimal yet powerful mapping library built with pure JavaScript. No
 
 ## ✨ Features
 
-    🚀 Ultra-lightweight — 21KB minified, 5.6KB gzipped
+    🚀 Ultra-lightweight — ~54KB source, zero dependencies
 
     🧩 Zero dependencies — Pure vanilla JS, no dependencies
 
@@ -85,7 +85,7 @@ const map = new KartaJS('map', {
     zoom: 5,
     enableClusterManager: true,
     clusterManager: {
-        gridSize: 60,   // cluster cell size in px (default: 60)
+        gridSize: 60,   // cluster cell size in px (default: 75)
         maxZoom: 16,    // zoom at which clustering is disabled
     },
 });
@@ -197,13 +197,21 @@ const { KartaJS, Marker, ClusterManager } = require('karta/src/karta.js');
 <details>
     <summary>ES Modules (Vite, Rollup, native &lt;script type="module"&gt;)</summary>
 
-Use the ESM entry point that re-exports global classes:
+Use the ESM entry point — it imports `karta.js` automatically.
+
+With a bundler (Vite, Rollup, Webpack, esbuild):
 
 ```javascript
 import { KartaJS, Marker, ClusterManager } from 'karta/src/karta.esm.js';
 ```
 
-> **Note:** when using `karta.esm.js`, make sure `karta.js` is loaded first (e.g. via a `<script>` tag), because the ESM wrapper reads classes from `globalThis`.
+In the browser with native `<script type="module">`, use a relative path (or an import map):
+
+```html
+<script type="module">
+    import { KartaJS, Marker, ClusterManager } from './src/karta.esm.js';
+</script>
+```
 </details>
 
 
@@ -291,10 +299,12 @@ onUnmounted(() => map.destroy());
 
 | Browser | Minimum version |
 |---------|-----------------|
-| Chrome  | 60+ (2017)      |
-| Firefox | 55+ (2017)      |
-| Safari  | 12+ (2018)      |
-| Edge    | 79+ (2020)      |
+| Chrome  | 86+ (2020)      |
+| Firefox | 90+ (2021)      |
+| Safari  | 15+ (2021)      |
+| Edge    | 86+ (2020)      |
+
+> Requires native support for private class fields/methods, static class fields and nullish coalescing (no transpilation step is included).
 
 
 ## 📄 License

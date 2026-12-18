@@ -8,12 +8,12 @@
  * globalThis, then re-exports them as named ESM exports.
  */
 
-// ---- inline the main script so classes land in module scope ----
-// We cannot `import` a non-module file, so we duplicate the export bridge.
-// In a real build step you would generate this automatically.
+// Execute karta.js for its side effect (it exposes classes on globalThis,
+// and also works as CommonJS when bundled/required).
+// Исполняем karta.js ради побочного эффекта (он публикует классы в globalThis
+// и также работает как CommonJS при сборке/require).
+import './karta.js';
 
-// If you load karta.js via <script> tag BEFORE importing this module,
-// the classes are already on globalThis:
 const _g = typeof globalThis !== 'undefined' ? globalThis : window;
 
 const KartaJS = _g.KartaJS;
